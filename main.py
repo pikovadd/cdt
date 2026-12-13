@@ -240,7 +240,7 @@ class MainWindow(QMainWindow):
         self.menu = QListWidget()
         self.menu.setObjectName("sideMenu")
         self.menu.setFixedWidth(190)
-        self.menu.currentRowChanged.connect(self.switch_page)
+        self.menu.itemClicked.connect(lambda item: self.switch_page(self.menu.row(item)))
 
         # область для работы
         right = QWidget()
@@ -377,13 +377,13 @@ class MainWindow(QMainWindow):
         self.menu.blockSignals(True)
         self.menu.setCurrentRow(-1)
         self.menu.blockSignals(False)
-        self.stack.setCurrentIndex(0)
+        self.stack.setCurrentWidget(self.home_page)
         self.update_summary()
 
     # переключает форму при выборе пункта меню
     def switch_page(self, i):
         if i < 0:
-            self.stack.setCurrentIndex(0)
+            self.stack.setCurrentWidget(self.home_page)
         else:
             # сначала в списке расположен главный экран, затем формы разделов
             self.stack.setCurrentIndex(i + 1)
@@ -402,7 +402,8 @@ class MainWindow(QMainWindow):
         self.lbl_stats.setStyleSheet("font-size: 19px; font-weight: 500; color: #1e1b4b; line-height: 1.7;")
         home_layout.addWidget(self.lbl_stats, alignment=Qt.AlignmentFlag.AlignCenter)
         home_layout.addStretch(2)
-        self.stack.addWidget(home)
+        self.home_page = home
+        self.stack.addWidget(self.home_page)
 
         if self.user['role'] == 'admin':
             items = [
@@ -422,13 +423,14 @@ class MainWindow(QMainWindow):
                 ("посещаемость", self.ui_attendance),
                 ("отчеты", self.ui_reports)
             ]
+        # пункты меню добавляются без переключения страницы
+        self.menu.blockSignals(True)
         for title, fn in items:
             self.menu.addItem(title)
             self.stack.addWidget(fn())
-        # после входа сначала открывается главный экран
         self.menu.setCurrentRow(-1)
-        self.stack.setCurrentIndex(0)
-        self.lbl_stats.setVisible(True)
+        self.menu.blockSignals(False)
+        self.stack.setCurrentWidget(self.home_page)
 
     # форма со списком детей
     def ui_children(self):
@@ -904,5 +906,6 @@ if __name__ == "__main__":
     dlg = LoginDialog()
     if dlg.exec() == QDialog.DialogCode.Accepted:
         win = MainWindow(dlg.user)
+        win.show_home()
         win.show()
         sys.exit(app.exec())

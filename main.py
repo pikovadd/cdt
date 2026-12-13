@@ -792,18 +792,31 @@ class MainWindow(QMainWindow):
 
         def gen():
             tbl.clear()
+            teacher_id = self.user.get('teacher_id')
+            is_admin = self.user['role'] == 'admin'
+
             if cb.currentIndex() == 0:
                 tbl.setColumnCount(3)
                 tbl.setHorizontalHeaderLabels(["Группа", "Кружок", "ФИО Ребёнка"])
-                rows = db_query(
-                    "SELECT g.name, c.name, ch.full_name FROM group_students gs JOIN groups g ON gs.group_id=g.id JOIN clubs c ON g.club_id=c.id JOIN children ch ON gs.child_id=ch.id ORDER BY g.name, ch.full_name",
-                    fetch='all')
+                if is_admin:
+                    rows = db_query(
+                        "SELECT g.name, c.name, ch.full_name FROM group_students gs JOIN groups g ON gs.group_id=g.id JOIN clubs c ON g.club_id=c.id JOIN children ch ON gs.child_id=ch.id ORDER BY g.name, ch.full_name",
+                        fetch='all')
+                else:
+                    rows = db_query(
+                        "SELECT g.name, c.name, ch.full_name FROM group_students gs JOIN groups g ON gs.group_id=g.id JOIN clubs c ON g.club_id=c.id JOIN children ch ON gs.child_id=ch.id WHERE c.teacher_id=%s ORDER BY g.name, ch.full_name",
+                        (teacher_id,), fetch='all')
             else:
                 tbl.setColumnCount(4)
                 tbl.setHorizontalHeaderLabels(["Ребёнок", "Группа", "Дата", "Статус"])
-                rows = db_query(
-                    "SELECT ch.full_name, g.name, l.lesson_date, CASE WHEN a.is_present THEN 'Был' ELSE 'Н/Б' END FROM attendance a JOIN children ch ON a.child_id=ch.id JOIN lessons l ON a.lesson_id=l.id JOIN groups g ON l.group_id=g.id ORDER BY ch.full_name, l.lesson_date DESC",
-                    fetch='all')
+                if is_admin:
+                    rows = db_query(
+                        "SELECT ch.full_name, g.name, l.lesson_date, CASE WHEN a.is_present THEN 'Был' ELSE 'Н/Б' END FROM attendance a JOIN children ch ON a.child_id=ch.id JOIN lessons l ON a.lesson_id=l.id JOIN groups g ON l.group_id=g.id JOIN clubs c ON g.club_id=c.id ORDER BY ch.full_name, l.lesson_date DESC",
+                        fetch='all')
+                else:
+                    rows = db_query(
+                        "SELECT ch.full_name, g.name, l.lesson_date, CASE WHEN a.is_present THEN 'Был' ELSE 'Н/Б' END FROM attendance a JOIN children ch ON a.child_id=ch.id JOIN lessons l ON a.lesson_id=l.id JOIN groups g ON l.group_id=g.id JOIN clubs c ON g.club_id=c.id WHERE c.teacher_id=%s ORDER BY ch.full_name, l.lesson_date DESC",
+                        (teacher_id,), fetch='all')
             tbl.setRowCount(0)
             tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
             for r, row in enumerate(rows or []):

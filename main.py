@@ -394,13 +394,13 @@ class MainWindow(QMainWindow):
         # на главном экране выводятся сводные данные пользователя
         home = QWidget()
         home_layout = QVBoxLayout(home)
-        home_layout.setContentsMargins(20, 20, 20, 20)
+        home_layout.setContentsMargins(70, 20, 20, 20)
         home_layout.addStretch(1)
 
         self.lbl_stats = QLabel()
-        self.lbl_stats.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.lbl_stats.setStyleSheet("font-size: 19px; font-weight: 500; color: #1e1b4b; line-height: 1.7;")
-        home_layout.addWidget(self.lbl_stats, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.lbl_stats.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.lbl_stats.setStyleSheet("font-size: 19px; font-weight: bold; color: #1e1b4b; line-height: 1.7;")
+        home_layout.addWidget(self.lbl_stats, alignment=Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         home_layout.addStretch(2)
         self.home_page = home
         self.stack.addWidget(self.home_page)
